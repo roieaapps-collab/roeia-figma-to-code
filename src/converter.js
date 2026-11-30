@@ -91,6 +91,7 @@ class Converter {
       arabicNumbers: options.arabicNumbers === true,
       hover: options.hover !== false, // هوفر على الأزرار والكروت واللينكات
       animations: options.animations !== false, // أنيميشن دخول متدرج للأقسام
+      controls: options.controls !== false, // لوحة تحكم للزائر (تشغيل/إيقاف الهوفر والأنيميشن + السرعة)
       ...options,
     };
     this.fonts = new Set([this.options.font]);
@@ -108,13 +109,65 @@ class Converter {
     const tailwind = this.options.tailwindCdn
       ? '  <script src="https://cdn.tailwindcss.com"></script>\n'
       : '';
-    const motionCss = this.options.animations
+    const showControls = this.options.controls && (this.options.hover || this.options.animations);
+    const motionCss = (this.options.animations || this.options.hover || showControls)
       ? `  <style>
+    :root { --roeia-anim-duration: 0.7s; }
+${this.options.animations ? `    body:not(.no-anim) .animate-fade-up { animation: roeia-fade-up var(--roeia-anim-duration) ease both; }
     @keyframes roeia-fade-up { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
-    .animate-fade-up { animation: roeia-fade-up 0.7s ease both; }
-    @media (prefers-reduced-motion: reduce) { .animate-fade-up { animation: none; } }
-  </style>\n`
+` : ''}${this.options.hover ? `    .roeia-hover-btn, .roeia-hover-card, .roeia-hover-link { transition: all 0.3s ease; }
+    body:not(.no-hover) .roeia-hover-btn:hover { transform: scale(1.04); filter: brightness(0.88); box-shadow: 0 10px 24px rgba(0,0,0,0.2); cursor: pointer; }
+    body:not(.no-hover) .roeia-hover-card:hover { transform: translateY(-4px); box-shadow: 0 12px 28px rgba(0,0,0,0.18); }
+    body:not(.no-hover) .roeia-hover-link:hover { opacity: 0.75; text-decoration: underline; }
+` : ''}${this.options.animations ? `    @media (prefers-reduced-motion: reduce) { .animate-fade-up { animation: none; } }
+` : ''}${showControls ? `    .roeia-controls { position: fixed; bottom: 16px; inset-inline-start: 16px; z-index: 9999; direction: rtl; font-family: inherit; }
+    .roeia-controls-toggle { width: 44px; height: 44px; border-radius: 50%; border: 1px solid #d1d5db; background: #ffffff; color: #374151; font-size: 20px; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+    .roeia-controls-panel { margin-top: 8px; background: #ffffff; color: #1f2937; border: 1px solid #e5e7eb; border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.18); padding: 14px; width: 230px; font-size: 14px; }
+    .roeia-controls-panel label { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; cursor: pointer; }
+    .roeia-controls-panel input[type="range"] { flex: 1; }
+    .roeia-controls-reset { width: 100%; border: 1px solid #d1d5db; background: #f9fafb; border-radius: 8px; padding: 7px; cursor: pointer; font-size: 13px; }
+` : ''}  </style>\n`
       : '';
+    const controlsHtml = showControls
+      ? `
+  <!-- لوحة تحكم الزائر في الهوفر والأنيميشن (roeia-controls) -->
+  <div class="roeia-controls">
+    <button class="roeia-controls-toggle" id="roeia-controls-toggle" aria-label="إعدادات الحركة" title="إعدادات الحركة">⚙</button>
+    <div class="roeia-controls-panel" id="roeia-controls-panel" hidden>
+      <div style="font-weight: 700; margin-bottom: 10px;">إعدادات الحركة</div>
+${this.options.animations ? `      <label><input type="checkbox" id="roeia-anim-toggle" checked> الأنيميشن</label>
+` : ''}${this.options.hover ? `      <label><input type="checkbox" id="roeia-hover-toggle" checked> الهوفر</label>
+` : ''}${this.options.animations ? `      <label>السرعة <input type="range" id="roeia-speed" min="0.3" max="1.2" step="0.1" value="0.7"> <span id="roeia-speed-val">0.7s</span></label>
+` : ''}      <button class="roeia-controls-reset" id="roeia-reset">إعادة ضبط</button>
+    </div>
+  </div>
+  <script>
+  (function () {
+    var KEY = 'roeia-motion';
+    var prefs = { anim: true, hover: true, speed: 0.7 };
+    try { var s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s) prefs = Object.assign(prefs, s); } catch (e) {}
+    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches && !localStorage.getItem(KEY)) prefs.anim = false;
+    function apply() {
+      document.body.classList.toggle('no-anim', !prefs.anim);
+      document.body.classList.toggle('no-hover', !prefs.hover);
+      document.documentElement.style.setProperty('--roeia-anim-duration', prefs.speed + 's');
+      var a = document.getElementById('roeia-anim-toggle'); if (a) a.checked = prefs.anim;
+      var h = document.getElementById('roeia-hover-toggle'); if (h) h.checked = prefs.hover;
+      var sp = document.getElementById('roeia-speed'); if (sp) sp.value = prefs.speed;
+      var sv = document.getElementById('roeia-speed-val'); if (sv) sv.textContent = prefs.speed + 's';
+    }
+    function save() { try { localStorage.setItem(KEY, JSON.stringify(prefs)); } catch (e) {} }
+    document.getElementById('roeia-controls-toggle').addEventListener('click', function () { var p = document.getElementById('roeia-controls-panel'); p.hidden = !p.hidden; });
+    var at = document.getElementById('roeia-anim-toggle'); if (at) at.addEventListener('change', function (e) { prefs.anim = e.target.checked; apply(); save(); });
+    var ht = document.getElementById('roeia-hover-toggle'); if (ht) ht.addEventListener('change', function (e) { prefs.hover = e.target.checked; apply(); save(); });
+    var spd = document.getElementById('roeia-speed'); if (spd) spd.addEventListener('input', function (e) { prefs.speed = parseFloat(e.target.value); apply(); save(); });
+    document.getElementById('roeia-reset').addEventListener('click', function () { prefs = { anim: true, hover: true, speed: 0.7 }; save(); apply(); });
+    apply();
+  })();
+  </script>
+`
+      : '';
+
     return `<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -127,7 +180,7 @@ ${tailwind}  <link rel="preconnect" href="https://fonts.googleapis.com">
 ${motionCss}</head>
 <body>
 ${body}
-</body>
+${controlsHtml}</body>
 </html>`;
   }
 
@@ -144,17 +197,15 @@ ${body}
     let classes = this.frameClasses(node, isTop);
     let style = this.frameStyle(node);
 
-    // هوفر: للأزرار والكروت واللينكات
+    // هوفر: للأزرار والكروت واللينكات (كلاسات CSS خاصة يتحكم فيها body.no-hover من لوحة تحكم الزائر)
     if (this.options.hover) {
       const kind = interactiveKind(node, tag);
-      const fill = fillColor(node);
       if (kind === 'button') {
-        classes += ' transition-all duration-300 hover:scale-[1.04] hover:shadow-xl cursor-pointer';
-        if (fill) classes += ` hover:bg-[${darken(fill.hex)}]`;
+        classes += ' roeia-hover-btn cursor-pointer';
       } else if (kind === 'card') {
-        classes += ' transition-all duration-300 hover:-translate-y-1 hover:shadow-xl';
+        classes += ' roeia-hover-card';
       } else if (kind === 'link') {
-        classes += ' transition-opacity duration-200 hover:opacity-75 hover:underline';
+        classes += ' roeia-hover-link';
       }
     }
 
