@@ -51,6 +51,18 @@ node bin/convert.js --figma AbC123xYz --token $FIGMA_TOKEN my-page.html
 | `animations` | أنيميشن دخول متدرج للأقسام | true |
 | `controls` | لوحة تحكم عائمة للزائر (هوفر/أنيميشن/سرعة + حفظ) | true |
 
+## التخطيط المطلق والميلان
+
+الإطارات الحرة (بلا Auto Layout) تتحول تلقائياً لتخطيط مطلق: مواضع العناصر وميلانها من بيانات فيجما الحقيقية (`absoluteBoundingBox` + `rotation`). لا يحتاج إعداداً — يكفي تمرير JSON من Figma REST API (وليس من MCP فقط، لأن بيانات MCP بلا ميلان ولا ألوان ولا نصوص).
+
+## توصيل الصور
+
+الصور في التصميم تظهر كـ `<img data-figma-image="node-id">`. لتوصيلها:
+
+1. اجلب الصور بأداة Figma MCP `download_assets` (لكل node id) أو بـ `FigmaClient.getImages` من REST API.
+2. احفظها في `samples/assets/` وسجّلها في `samples/assets/mapping.json` بصيغة `{"node-id": "assets/xxx.png"}`.
+3. شغّل `node scripts/wire-images.js samples/figma-cover-69-5241.html samples/assets/mapping.json samples/figma-cover-69-5241-wired.html`.
+
 ## لوحة تحكم الزائر
 
 كل صفحة مولّدة فيها زر ⚙ أسفل الصفحة يفتح لوحة تحكم يقدر زائر الموقع منها يشغّل أو يوقف الأنيميشن والهوفر، ويغيّر سرعة الأنيميشن (0.3s–1.2s)، ويرجّع الإعدادات الافتراضية. اختياراته بتتحفظ في `localStorage`، ولو جهازه مفعّل `prefers-reduced-motion` الأنيميشن بتتقفل افتراضياً. لإلغاء اللوحة: `{ controls: false }` أو `--no-controls`.

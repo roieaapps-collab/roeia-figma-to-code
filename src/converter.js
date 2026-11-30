@@ -71,6 +71,9 @@ function textTag(node) {
   return 'p';
 }
 
+// الخطوط العربية المتاحة على Google Fonts — غيرها لا يضاف لرابط الخطوط (يكسر الرابط)
+const GOOGLE_ARABIC_FONTS = new Set(['Cairo', 'Tajawal', 'IBM Plex Sans Arabic', 'Noto Kufi Arabic']);
+
 function fontFamilyName(node) {
   const fam = node.style && node.style.fontFamily ? String(node.style.fontFamily) : '';
   // الخطوط العربية المعروفة في فيجما → Cairo / Tajawal
@@ -80,6 +83,23 @@ function fontFamilyName(node) {
   if (/noto.*(arabic|kufi|naskh)/i.test(fam)) return 'Noto Kufi Arabic';
   if (fam) return fam;
   return 'Cairo';
+}
+
+// ميلان العقدة بالدرجات من حقل rotation (راديان) — فيجما يدوّر مع عقارب الساعة مثل CSS
+function nodeRotationDeg(node) {
+  const r = node.rotation || 0;
+  let deg = (r * 180) / Math.PI;
+  deg = ((deg + 180) % 360 + 360) % 360 - 180; // تطبيع إلى (-180, 180]
+  return Math.abs(deg) < 0.5 ? 0 : Math.round(deg * 10) / 10;
+}
+
+// ظل الإسقاط من تأثيرات فيجما
+function dropShadow(node) {
+  const e = (node.effects || []).find((x) => x.visible !== false && x.type === 'DROP_SHADOW');
+  if (!e) return null;
+  const o = e.offset || { x: 0, y: 4 };
+  const c = e.color || { r: 0, g: 0, b: 0, a: 0.25 };
+  return `${Math.round(o.x)}px ${Math.round(o.y)}px ${Math.round(e.radius || 8)}px rgba(${Math.round(c.r * 255)}, ${Math.round(c.g * 255)}, ${Math.round(c.b * 255)}, ${c.a ?? 0.25})`;
 }
 
 class Converter {
@@ -104,7 +124,12 @@ class Converter {
     for (const page of pages) {
       for (const child of page.children || []) frames.push(child);
     }
-    const body = frames.map((f, i) => this.convertNode(f, true, this.options.animations ? i * 120 : 0)).join('\n');
+    const body = frames.map((f, i) => {
+      const delay = this.options.animations ? i * 120 : 0;
+      // إطار بلا Auto Layout (لوحة حرة) → تخطيط مطلق مسطّح يحافظ على أماكن العناصر وميلانها
+      if (!f.layoutMode) return this.convertAbsoluteFrame(f, delay);
+      return this.convertNode(f, true, delay);
+    }).join('\n');
     const fontLinks = [...this.fonts].map((f) => 'family=' + encodeURIComponent(f) + ':wght@400;500;700;800').join('&');
     const tailwind = this.options.tailwindCdn
       ? '  <script src="https://cdn.tailwindcss.com"></script>\n'
@@ -114,10 +139,10 @@ class Converter {
       ? `  <style>
     :root { --roeia-anim-duration: 0.7s; }
 ${this.options.animations ? `    body:not(.no-anim) .animate-fade-up { animation: roeia-fade-up var(--roeia-anim-duration) ease both; }
-    @keyframes roeia-fade-up { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes roeia-fade-up { from { opacity: 0; translate: 0 24px; } to { opacity: 1; translate: 0 0; } }
 ` : ''}${this.options.hover ? `    .roeia-hover-btn, .roeia-hover-card, .roeia-hover-link { transition: all 0.3s ease; }
-    body:not(.no-hover) .roeia-hover-btn:hover { transform: scale(1.04); filter: brightness(0.88); box-shadow: 0 10px 24px rgba(0,0,0,0.2); cursor: pointer; }
-    body:not(.no-hover) .roeia-hover-card:hover { transform: translateY(-4px); box-shadow: 0 12px 28px rgba(0,0,0,0.18); }
+    body:not(.no-hover) .roeia-hover-btn:hover { scale: 1.04; filter: brightness(0.88); box-shadow: 0 10px 24px rgba(0,0,0,0.2); cursor: pointer; }
+    body:not(.no-hover) .roeia-hover-card:hover { translate: 0 -4px; box-shadow: 0 12px 28px rgba(0,0,0,0.18); }
     body:not(.no-hover) .roeia-hover-link:hover { opacity: 0.75; text-decoration: underline; }
 ` : ''}${this.options.animations ? `    @media (prefers-reduced-motion: reduce) { .animate-fade-up { animation: none; } }
 ` : ''}${showControls ? `    .roeia-controls { position: fixed; bottom: 16px; inset-inline-start: 16px; z-index: 9999; direction: rtl; font-family: inherit; }
@@ -221,6 +246,117 @@ ${controlsHtml}</body>
     return `  <${tag} class="${classes}"${attrs}${styleAttr}>\n${children}\n  </${tag}>`;
   }
 
+  // إطار حر (بلا Auto Layout): كل العناصر تتموضع بشكل مطلق حسب absoluteBoundingBox
+  // مع ميلانها الصافي (مجموع rotation على طول السلسلة) — فيجما نفسه يعرضها كده.
+  convertAbsoluteFrame(frame, animDelay = 0) {
+    const box = frame.absoluteBoundingBox || {};
+    const w = Math.round(box.width || 0);
+    const h = Math.round(box.height || 0);
+    const origin = { x: box.x || 0, y: box.y || 0 };
+    const fill = fillColor(frame);
+    const parts = [];
+    if (w) parts.push(`width: ${w}px`);
+    if (h) parts.push(`height: ${h}px`);
+    if (fill) parts.push(`background: ${fill.hex}`);
+    if (frame.cornerRadius) parts.push(`border-radius: ${Math.round(frame.cornerRadius)}px`);
+    const shadow = dropShadow(frame);
+    if (shadow) parts.push(`box-shadow: ${shadow}`);
+    let cls = 'relative overflow-hidden';
+    if (this.options.animations) {
+      cls += ' animate-fade-up';
+      if (animDelay > 0) parts.push(`animation-delay: ${animDelay}ms`);
+    }
+    const tag = semanticTag(frame, true);
+    const inner = [];
+    for (const child of frame.children || []) this.collectAbsolute(child, origin, 0, inner);
+    const styleAttr = parts.length ? ` style="${parts.join('; ')}"` : '';
+    return `  <${tag} class="${cls}"${styleAttr}>\n${inner.join('\n')}\n  </${tag}>`;
+  }
+
+  collectAbsolute(node, origin, parentRotDeg, out) {
+    if (!node || node.visible === false) return;
+    const rot = nodeRotationDeg(node);
+    let netRot = parentRotDeg + rot;
+    netRot = ((netRot + 180) % 360 + 360) % 360 - 180;
+    const type = node.type || '';
+    const box = node.absoluteBoundingBox;
+    const hasBox = box && box.width > 0 && box.height > 0;
+    if (hasBox && type !== 'LINE') {
+      const left = Math.round(box.x - origin.x);
+      const top = Math.round(box.y - origin.y);
+      const style = [`position: absolute`, `left: ${left}px`, `top: ${top}px`, `width: ${Math.round(box.width)}px`, `height: ${Math.round(box.height)}px`];
+      if (Math.abs(netRot) > 0.5) style.push(`transform: rotate(${Math.round(netRot * 10) / 10}deg)`);
+      const fill = fillColor(node);
+      const shadow = dropShadow(node);
+      if (shadow) style.push(`box-shadow: ${shadow}`);
+      if (node.cornerRadius) style.push(`border-radius: ${Math.round(node.cornerRadius)}px`);
+      const stroke = (node.strokes || []).find((s) => s.visible !== false && s.type === 'SOLID' && s.color);
+      if (stroke && node.strokeWeight) style.push(`border: ${Math.round(node.strokeWeight)}px solid ${toHex(stroke.color)}`);
+
+      if (type === 'TEXT') {
+        out.push(this.convertTextAbsolute(node, style));
+      } else if (hasImageFill(node)) {
+        // أي عقدة بخلفية صورة (مستطيل أو إطار) → <img> بعلامة data-figma-image
+        const alt = slug(node.name, 'صورة');
+        out.push(`    <img src="" alt="${escapeHtml(alt)}" data-figma-image="${escapeHtml(node.id || '')}" style="${style.join('; ')}; object-fit: cover">`);
+      } else if (type === 'VECTOR') {
+        // شكل حر (غالباً بقعة/دائرة زخرفية) — تقريب بدائرة بلون التعبئة
+        if (fill) {
+          style.push(`background: ${fill.hex}`, 'border-radius: 50%');
+          if (fill.opacity < 1) style.push(`opacity: ${fill.opacity}`);
+          out.push(`    <div style="${style.join('; ')}"></div>`);
+        }
+      } else if (type === 'ELLIPSE') {
+        if (fill) {
+          style.push(`background: ${fill.hex}`, 'border-radius: 50%');
+          out.push(`    <div style="${style.join('; ')}"></div>`);
+        }
+      } else {
+        // مستطيل / إطار / مجموعة / مكوّن — يُرسم فقط لو له شكل مرئي
+        const visual = fill || stroke || shadow || node.cornerRadius;
+        if (visual) {
+          if (fill) {
+            style.push(`background: ${fill.hex}`);
+            if (fill.opacity < 1) style.push(`opacity: ${fill.opacity}`);
+          }
+          let cls = '';
+          if (this.options.hover) {
+            const tag = semanticTag(node, false);
+            const kind = interactiveKind(node, tag);
+            if (kind === 'button') cls = ' class="roeia-hover-btn"';
+            else if (kind === 'card') cls = ' class="roeia-hover-card"';
+            else if (kind === 'link') cls = ' class="roeia-hover-link"';
+          }
+          out.push(`    <div${cls} style="${style.join('; ')}"></div>`);
+        }
+      }
+    }
+    for (const child of node.children || []) this.collectAbsolute(child, origin, netRot, out);
+  }
+
+  convertTextAbsolute(node, styleParts) {
+    const tag = textTag(node);
+    const st = node.style || {};
+    const size = Math.round(st.fontSize || 16);
+    styleParts.push(`font-size: ${size}px`);
+    const weight = st.fontWeight || 400;
+    styleParts.push(`font-weight: ${weight}`);
+    const fill = fillColor(node);
+    if (fill) styleParts.push(`color: ${fill.hex}`);
+    const align = st.textAlignHorizontal;
+    if (align === 'CENTER') styleParts.push('text-align: center');
+    else if (align === 'RIGHT') styleParts.push('text-align: end');
+    else if (align === 'LEFT') styleParts.push('text-align: start');
+    if (st.lineHeightPx) styleParts.push(`line-height: ${Math.round(st.lineHeightPx)}px`);
+    if (st.letterSpacing) styleParts.push(`letter-spacing: ${Math.round(st.letterSpacing)}px`);
+    const fam = fontFamilyName(node);
+    if (GOOGLE_ARABIC_FONTS.has(fam)) this.fonts.add(fam);
+    if (fam !== this.options.font) styleParts.push(`font-family: '${fam}', '${this.options.font}', sans-serif`);
+    let text = escapeHtml(node.characters || '');
+    if (this.options.arabicNumbers) text = text.replace(/[0-9]/g, (d) => '٠١٢٣٤٥٦٧٨٩'[Number(d)]);
+    return `    <${tag} style="${styleParts.join('; ')}">${text}</${tag}>`;
+  }
+
   frameClasses(node, isTop) {
     const cls = [];
     const layout = node.layoutMode;
@@ -305,7 +441,7 @@ ${controlsHtml}</body>
     if (style.lineHeightPx) cls.push(`leading-[${Math.round(style.lineHeightPx)}px]`);
     if (style.letterSpacing) cls.push(`tracking-[${Math.round(style.letterSpacing)}px]`);
     const fam = fontFamilyName(node);
-    this.fonts.add(fam);
+    if (GOOGLE_ARABIC_FONTS.has(fam)) this.fonts.add(fam);
     let text = escapeHtml(node.characters || '');
     if (this.options.arabicNumbers) {
       text = text.replace(/[0-9]/g, (d) => '٠١٢٣٤٥٦٧٨٩'[Number(d)]);

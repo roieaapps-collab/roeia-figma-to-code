@@ -1,6 +1,6 @@
 // اختبارات محوّل فيجما — Node.js
 // شغّل: node test/test.js
-// يجب أن تطبع: 27/27 ناجحة
+// يجب أن تطبع: 35/35 ناجحة
 const fs = require('fs');
 const path = require('path');
 const { convertFigmaJson, FigmaClient, darken } = require('../src/index.js');
@@ -38,7 +38,33 @@ check('أرقام عربية: التحويل يعمل', convertFigmaJson(sample,
 const numDoc = { document: { children: [{ type: 'CANVAS', children: [{ type: 'FRAME', name: 'Test', layoutMode: 'VERTICAL', children: [{ type: 'TEXT', name: 'Price', characters: 'السعر 250 جنيه', style: { fontFamily: 'Cairo', fontSize: 16, fontWeight: 400 }, fills: [{ type: 'SOLID', color: { r: 0, g: 0, b: 0, a: 1 } }] }] }] }] } };
 check('أرقام عربية: 250 تتحول إلى ٢٥٠', convertFigmaJson(numDoc, { arabicNumbers: true }).includes('٢٥٠'));
 
-// هوفر وأنيميشن وتحكم الزائر
+// تخطيط مطلق + ميلان (بيانات REST API الحقيقية)
+const absDoc = { document: { children: [{ type: 'CANVAS', children: [{
+  type: 'FRAME', name: 'Cover', absoluteBoundingBox: { x: 100, y: 50, width: 800, height: 600 },
+  fills: [{ type: 'SOLID', color: { r: 0.15, g: 0.16, b: 0.28, a: 1 } }],
+  children: [
+    { type: 'RECTANGLE', name: 'Card', rotation: Math.PI / 6, absoluteBoundingBox: { x: 200, y: 100, width: 100, height: 50 }, fills: [{ type: 'SOLID', color: { r: 1, g: 1, b: 1, a: 1 } }] },
+    { type: 'FRAME', name: 'Flip', rotation: Math.PI, absoluteBoundingBox: { x: 100, y: 50, width: 400, height: 300 }, children: [
+      { type: 'TEXT', name: 'Title', rotation: Math.PI, characters: 'عنوان', absoluteBoundingBox: { x: 150, y: 80, width: 200, height: 40 }, style: { fontFamily: 'FF Shamel Sans', fontSize: 32, fontWeight: 700 }, fills: [{ type: 'SOLID', color: { r: 1, g: 1, b: 1, a: 1 } }] },
+    ] },
+    { type: 'VECTOR', name: 'Blob', absoluteBoundingBox: { x: 0, y: 0, width: 200, height: 200 }, fills: [{ type: 'SOLID', color: { r: 0.2, g: 0.2, b: 0.3, a: 1 } }] },
+  ],
+}] }] } };
+const absHtml = convertFigmaJson(absDoc, {});
+check('مطلق: الحاوية بعرض الإطار و overflow-hidden', absHtml.includes('width: 800px') && absHtml.includes('overflow-hidden'));
+check('مطلق: موضع العنصر نسبي لأصل الإطار (left 100, top 50)', absHtml.includes('left: 100px') && absHtml.includes('top: 50px'));
+check('ميلان: مستطيل 30° ياخد rotate(30deg)', absHtml.includes('rotate(30deg)'));
+check('ميلان: دوران π للأب + π للابن يلغي بعض (النص مستقيم)', (() => { const m = absHtml.match(/عنوان<\/h1>/); const seg = absHtml.slice(0, absHtml.indexOf('عنوان')); return m && !seg.slice(seg.lastIndexOf('<h1')).includes('rotate('); })());
+check('متجه: بقعة الزخرفة تتحول لدائرة بلونها', absHtml.includes('border-radius: 50%'));
+check('خط غريب: FF Shamel Sans لا يكسر رابط Google Fonts', (() => { const link = absHtml.match(/fonts\.googleapis\.com[^"]*/); return link && !link[0].includes('Shamel'); })());
+check('مطلق: إطار بخلفية صورة يتحول لـ img بعلامة data-figma-image', (() => {
+  const d = { document: { children: [{ type: 'CANVAS', children: [{ type: 'FRAME', name: 'C', absoluteBoundingBox: { x: 0, y: 0, width: 400, height: 300 }, children: [
+    { type: 'FRAME', name: 'thumb', absoluteBoundingBox: { x: 10, y: 10, width: 100, height: 80 }, fills: [{ type: 'IMAGE' }], id: '1:2' },
+  ] }] }] } };
+  const h = convertFigmaJson(d, {});
+  return h.includes('data-figma-image="1:2"') && h.includes('<img');
+})());
+check('هوفر/أنيميشن: خصائص منفصلة (scale/translate) تتوافق مع rotate', absHtml.includes('scale: 1.04') && absHtml.includes('translate: 0 24px') && !absHtml.includes('transform: scale'));
 check('هوفر: الزر ياخد كلاس roeia-hover-btn', html.includes('roeia-hover-btn'));
 check('هوفر: تغميق اللون يعمل', darken('#0f7570') !== '#0f7570' && darken('#0f7570').startsWith('#'));
 check('هوفر: CSS الهوفر يتوقف مع body.no-hover', html.includes('body:not(.no-hover) .roeia-hover-btn:hover'));

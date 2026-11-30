@@ -11,10 +11,10 @@
   <style>
     :root { --roeia-anim-duration: 0.7s; }
     body:not(.no-anim) .animate-fade-up { animation: roeia-fade-up var(--roeia-anim-duration) ease both; }
-    @keyframes roeia-fade-up { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes roeia-fade-up { from { opacity: 0; translate: 0 24px; } to { opacity: 1; translate: 0 0; } }
     .roeia-hover-btn, .roeia-hover-card, .roeia-hover-link { transition: all 0.3s ease; }
-    body:not(.no-hover) .roeia-hover-btn:hover { transform: scale(1.04); filter: brightness(0.88); box-shadow: 0 10px 24px rgba(0,0,0,0.2); cursor: pointer; }
-    body:not(.no-hover) .roeia-hover-card:hover { transform: translateY(-4px); box-shadow: 0 12px 28px rgba(0,0,0,0.18); }
+    body:not(.no-hover) .roeia-hover-btn:hover { scale: 1.04; filter: brightness(0.88); box-shadow: 0 10px 24px rgba(0,0,0,0.2); cursor: pointer; }
+    body:not(.no-hover) .roeia-hover-card:hover { translate: 0 -4px; box-shadow: 0 12px 28px rgba(0,0,0,0.18); }
     body:not(.no-hover) .roeia-hover-link:hover { opacity: 0.75; text-decoration: underline; }
     @media (prefers-reduced-motion: reduce) { .animate-fade-up { animation: none; } }
     .roeia-controls { position: fixed; bottom: 16px; inset-inline-start: 16px; z-index: 9999; direction: rtl; font-family: inherit; }
@@ -26,142 +26,97 @@
   </style>
 </head>
 <body>
-  <section class="bg-[#20264a] w-full animate-fade-up" style="left: 1484px; top: -1560px; width: 1920px; height: 960px">
-  <div class="relative" style="left: 1920px; top: 0px; width: 1920px; height: 960px">
-  <div class="relative" style="left: 0px; top: -116px; width: 1920px; height: 1300px">
-  <div class="relative" style="left: 2055px; top: 342px; width: 1499px; height: 1110px">
-  <div class="relative" style="left: 402px; top: 315px; width: 673px; height: 610px">
-
-  </div>
-  <div class="relative" style="left: 0px; top: 0px; width: 904px; height: 829px">
-
-  </div>
-  <div class="relative" style="left: 590px; top: 318px; width: 954px; height: 837px">
-
-  </div>
-  </div>
-  <div class="relative" style="left: 969px; top: 580px; width: 985px; height: 835px">
-  <div class="relative" style="left: 637px; top: 0px; width: 937px; height: 835px">
-
-  </div>
-  </div>
-  </div>
-  <div class="relative" style="left: 771px; top: -182px; width: 1877px; height: 1325px">
-  <div class="relative" style="left: 2648px; top: -80px; width: 939px; height: 78px">
-
-  </div>
-  <div class="relative roeia-hover-card" style="left: 1029px; top: -182px; width: 258px; height: 261px">
-
-  </div>
-  <div class="relative bg-[#ffffff] rounded-[16px] roeia-hover-card" style="left: 2112px; top: 324px; width: 307px; height: 553px">
-    <p class="text-[18px] font-bold text-[#1a1a1a] text-start">آيفون مستخدم</p>
-    <p class="text-[18px] font-bold text-[#1a1a1a] text-start">270.33</p>
-  <div class="relative" style="left: 0px; top: 0px; width: 307px; height: 350px">
-
-  </div>
-  <div class="relative roeia-hover-card" style="left: 30px; top: 498px; width: 155px; height: 27px">
-  <div class="relative" style="left: 30px; top: 498px; width: 31px; height: 27px">
-    <p class="text-[18px] text-[#1a1a1a] text-start">XL</p>
-  </div>
-  <div class="relative" style="left: 72px; top: 498px; width: 31px; height: 27px">
-    <p class="text-[18px] text-[#1a1a1a] text-start">L</p>
-  </div>
-  <div class="relative" style="left: 113px; top: 498px; width: 31px; height: 27px">
-    <p class="text-[18px] text-[#1a1a1a] text-start">M</p>
-  </div>
-  <div class="relative" style="left: 154px; top: 498px; width: 31px; height: 27px">
-    <p class="text-[18px] text-[#1a1a1a] text-start">S</p>
-  </div>
-  </div>
-  <div class="relative roeia-hover-card" style="left: 31px; top: 458px; width: 133px; height: 28px">
-
-  </div>
-  </div>
-  <div class="relative bg-[#ffffff] rounded-[12px]" style="left: 1088px; top: -121px; width: 303px; height: 341px">
-  <div class="relative" style="left: 20px; top: 16px; width: 117px; height: 33px">
-  <a class="relative roeia-hover-link" href="#" style="left: 0px; top: 0px; width: 33px; height: 33px">
-    <p class="text-[13px] text-[#1a1a1a] text-start">h6</p>
-  </a>
-  <div class="relative" style="left: 43px; top: 12px; width: 5px; height: 9px">
-
-  </div>
-  <a class="relative roeia-hover-link" href="#" style="left: 57px; top: 0px; width: 60px; height: 33px">
-    <p class="text-[13px] text-[#1a1a1a] text-start">h6</p>
-  </a>
-  </div>
-  <div class="relative" style="left: 20px; top: 66px; width: 263px; height: 254px">
-    <p class="text-[17px] text-[#1a1a1a] text-start">h3</p>
-  <div class="relative" style="left: 0px; top: 45px; width: 263px; height: 180px">
-  <div class="relative" style="left: 0px; top: 0px; width: 263px; height: 42px">
-    <p class="text-[13px] text-[#1a1a1a] text-start">Search</p>
-  </div>
-  <div class="relative" style="left: 0px; top: 48px; width: 263px; height: 42px">
-  <div class="relative" style="left: 0px; top: 0px; width: 263px; height: 42px">
-    <p class="text-[13px] text-[#1a1a1a] text-start">Category</p>
-  </div>
-  </div>
-  <div class="relative" style="left: 0px; top: 95px; width: 263px; height: 42px">
-  <div class="relative" style="left: 0px; top: 0px; width: 263px; height: 42px">
-    <p class="text-[13px] text-[#1a1a1a] text-start">Popularity</p>
-  </div>
-  </div>
-  <div class="relative" style="left: 0px; top: 142px; width: 263px; height: 42px">
-  <div class="relative bg-[#7c3aed] roeia-hover-btn cursor-pointer" style="left: 263px; top: 0px; width: 263px; height: 42px">
-
-  </div>
-  </div>
-  </div>
-    <p class="text-[15px] text-[#1a1a1a] text-start">form-text</p>
-  </div>
-  </div>
-  <div class="relative bg-[#ffffff] rounded-[12px]" style="left: 1480px; top: 1064px; width: 799px; height: 79px">
-    <h3 class="text-[21px] font-bold text-[#1a1a1a] text-start">Williamsburg carles vegan helvetica.</h3>
-  <div class="relative" style="left: 755px; top: 31px; width: 18px; height: 18px">
-
-  </div>
-  <div class="relative" style="left: 26px; top: 24px; width: 28px; height: 28px">
-
-  </div>
-  </div>
-  <div class="relative" style="left: 2214px; top: 152px; width: 430px; height: 60px">
-  <div class="relative" style="left: 0px; top: 44px; width: 430px; height: 10px">
-
-  </div>
-  <div class="relative" style="left: 95px; top: 39px; width: 239px; height: 21px">
-
-  </div>
-  <div class="relative" style="left: 86px; top: -6px; width: 45px; height: 42px">
-  <div class="relative" style="left: 0px; top: 0px; width: 45px; height: 39px">
-    <h2 class="text-[28px] font-bold text-[#1a1a1a] text-start">15</h2>
-  </div>
-  <div class="relative" style="left: 21px; top: 34px; width: 7px; height: 7px">
-
-  </div>
-  </div>
-  <div class="relative" style="left: 304px; top: -5px; width: 70px; height: 42px">
-  <div class="relative" style="left: 0px; top: 0px; width: 70px; height: 39px">
-    <h2 class="text-[28px] font-bold text-[#1a1a1a] text-start">250</h2>
-  </div>
-  <div class="relative" style="left: 21px; top: 34px; width: 7px; height: 7px">
-
-  </div>
-  </div>
-  </div>
-  </div>
-  <div class="relative" style="left: 1845px; top: 1020px; width: 316px; height: 100px">
-  <div class="relative bg-[#7c3aed]" style="left: 10px; top: 12px; width: 78px; height: 78px">
-
-  </div>
-    <h2 class="text-[28px] font-bold text-[#1a1a1a] text-start">حصريا ل فيجما</h2>
-  </div>
-  </div>
-    <h1 class="text-[56px] text-[#ffffff] text-center">+100 مكون وعنصر</h1>
-    <h1 class="text-[80px] font-extrabold text-[#ffffff] text-center">عناصر واجهة المستخدم</h1>
+  <section class="relative overflow-hidden animate-fade-up" style="width: 1920px; height: 960px; background: #ffffff">
+    <div style="position: absolute; left: 0px; top: -116px; width: 1920px; height: 1300px; transform: rotate(-180deg); background: #252b42"></div>
+    <img src="" alt="image" data-figma-image="1509:392" style="position: absolute; left: 267px; top: 541px; width: 673px; height: 610px; object-fit: cover">
+    <img src="" alt="image" data-figma-image="1509:393" style="position: absolute; left: -135px; top: 226px; width: 904px; height: 829px; object-fit: cover">
+    <img src="" alt="image" data-figma-image="1509:394" style="position: absolute; left: 455px; top: 544px; width: 954px; height: 837px; object-fit: cover">
+    <img src="" alt="image" data-figma-image="1509:397" style="position: absolute; left: 999px; top: 464px; width: 937px; height: 835px; transform: rotate(33deg); object-fit: cover">
+    <div style="position: absolute; left: -728px; top: -80px; width: 939px; height: 78px; background: #ffffff"></div>
+    <div class="roeia-hover-btn" style="position: absolute; left: -629px; top: -62px; width: 44px; height: 42px; transform: rotate(-180deg); border: 1px solid #e6e6e6; background: #6523f0"></div>
+    <div style="position: absolute; left: -613px; top: -47px; width: 12px; height: 12px; background: #ffffff; border-radius: 50%"></div>
+    <div style="position: absolute; left: -585px; top: -62px; width: 113px; height: 42px; transform: rotate(-180deg); border: 1px solid #e6e6e6; background: #f9f9f9"></div>
+    <p style="position: absolute; left: -522px; top: -51px; width: 34px; height: 18px; font-size: 10px; font-weight: 600; color: #252b42; text-align: end; line-height: 18px; font-family: 'Baloo Bhaijaan 2', 'Cairo', sans-serif">التصنيف</p>
+    <div style="position: absolute; left: -569px; top: -43px; width: 7px; height: 4px; transform: rotate(-90deg); background: #252b42; border-radius: 50%"></div>
+    <div style="position: absolute; left: -471px; top: -62px; width: 149px; height: 43px; transform: rotate(-180deg); border: 1px solid #e6e6e6; background: #f9f9f9"></div>
+    <p style="position: absolute; left: -434px; top: -51px; width: 102px; height: 21px; font-size: 10px; font-weight: 700; color: #737373; text-align: end; line-height: 20px; font-family: 'Baloo Bhaijaan 2', 'Cairo', sans-serif">بحث</p>
+    <div style="position: absolute; left: -461px; top: -46px; width: 12px; height: 12px; background: #737373; border-radius: 50%"></div>
+    <div class="roeia-hover-card" style="position: absolute; left: -249px; top: -62px; width: 107px; height: 40px; transform: rotate(-180deg); border-radius: 4px"></div>
+    <div class="roeia-hover-btn" style="position: absolute; left: -249px; top: -62px; width: 107px; height: 40px; transform: rotate(-180deg); border-radius: 4px; background: #6523f0"></div>
+    <p style="position: absolute; left: -211px; top: -51px; width: 51px; height: 18px; font-size: 10px; font-weight: 600; color: #ffffff; text-align: end; line-height: 18px; font-family: 'Baloo Bhaijaan 2', 'Cairo', sans-serif">إنشاء حساب</p>
+    <div style="position: absolute; left: -231px; top: -46px; width: 9px; height: 7px; transform: rotate(-180deg); background: #ffffff; border-radius: 50%"></div>
+    <p style="position: absolute; left: -114px; top: -51px; width: 61px; height: 18px; font-size: 10px; font-weight: 600; color: #6523f0; text-align: end; line-height: 18px; font-family: 'Baloo Bhaijaan 2', 'Cairo', sans-serif">تسجيل الدخول</p>
+    <p style="position: absolute; left: 9px; top: -52px; width: 102px; height: 24px; font-size: 16px; font-weight: 700; color: #252b42; text-align: end; line-height: 23px; font-family: 'Baloo Bhaijaan 2', 'Cairo', sans-serif">العلامة التجارية</p>
+    <div class="roeia-hover-card" style="position: absolute; left: 891px; top: -182px; width: 258px; height: 261px; border-radius: 4px; border: 1px solid #d3d3d3; background: #ffffff"></div>
+    <img src="" alt="cover" data-figma-image="I1509:402;688:3360" style="position: absolute; left: 891px; top: -182px; width: 258px; height: 157px; object-fit: cover">
+    <p style="position: absolute; left: 970px; top: 4px; width: 99px; height: 24px; font-size: 18px; font-weight: 700; color: #252b42; text-align: center; line-height: 23px; font-family: 'Baloo Bhaijaan 2', 'Cairo', sans-serif">في متناول يدك</p>
+    <p style="position: absolute; left: 927px; top: 43px; width: 185px; height: 58px; font-size: 12px; font-weight: 500; color: #737373; text-align: center; line-height: 19px; font-family: 'Baloo Bhaijaan 2', 'Cairo', sans-serif">حزمة عناصر تساعدك على الحصول على بطاقات جميلة وجذابة وتصلح لأستخدمات متعددة</p>
+    <div class="roeia-hover-btn" style="position: absolute; left: 964px; top: 115px; width: 112px; height: 40px; border-radius: 4px; background: #6523f0"></div>
+    <p style="position: absolute; left: 993px; top: 126px; width: 53px; height: 18px; font-size: 10px; font-weight: 600; color: #ffffff; text-align: center; line-height: 18px; font-family: 'Baloo Bhaijaan 2', 'Cairo', sans-serif">تجربة مجانية</p>
+    <div class="roeia-hover-card" style="position: absolute; left: -192px; top: 324px; width: 307px; height: 553px; box-shadow: 0px 12px 17px rgba(0, 0, 0, 0.07000000029802322); border: 1px solid #dedede; background: #ffffff"></div>
+    <p style="position: absolute; left: -159px; top: 696px; width: 146px; height: 28px; font-size: 18px; font-weight: 500; color: #252b42; text-align: start; line-height: 28px; letter-spacing: 0px; font-family: 'Montserrat', 'Cairo', sans-serif">Floating Phone</p>
+    <p style="position: absolute; left: -153px; top: 735px; width: 55px; height: 28px; font-size: 18px; font-weight: 500; color: #737373; text-align: center; line-height: 28px; letter-spacing: 0px; font-family: 'Montserrat', 'Cairo', sans-serif">$13.33</p>
+    <img src="" alt="thumb" data-figma-image="1509:406" style="position: absolute; left: -192px; top: 324px; width: 307px; height: 350px; object-fit: cover">
+    <div style="position: absolute; left: 74px; top: 332px; width: 35px; height: 35px; border-radius: 41px; background: #e8e8e8; opacity: 0.46000000834465027"></div>
+    <div style="position: absolute; left: 83px; top: 342px; width: 16px; height: 14px; border: 1px solid #ffffff; background: #bdbdbd; border-radius: 50%"></div>
+    <div style="position: absolute; left: -181px; top: 334px; width: 39px; height: 16px; box-shadow: 0px 2px 4px rgba(0, 0, 0, 0.10000000149011612); border-radius: 3px; background: #ff5674"></div>
+    <p style="position: absolute; left: -172px; top: 328px; width: 21px; height: 26px; font-size: 9px; font-weight: 600; color: #ffffff; text-align: center; line-height: 26px; letter-spacing: 0px; font-family: 'Montserrat', 'Cairo', sans-serif">Sale</p>
+    <div style="position: absolute; left: -162px; top: 822px; width: 31px; height: 27px; border: 1px solid #e4e4e4"></div>
+    <p style="position: absolute; left: -154px; top: 822px; width: 17px; height: 26px; font-size: 12px; font-weight: 700; color: #737373; text-align: center; line-height: 26px; letter-spacing: 0px; font-family: 'Montserrat', 'Cairo', sans-serif">XL</p>
+    <div style="position: absolute; left: -120px; top: 822px; width: 31px; height: 27px; border: 1px solid #e4e4e4"></div>
+    <p style="position: absolute; left: -108px; top: 822px; width: 7px; height: 26px; font-size: 12px; font-weight: 700; color: #737373; text-align: center; line-height: 26px; letter-spacing: 0px; font-family: 'Montserrat', 'Cairo', sans-serif">L</p>
+    <div style="position: absolute; left: -79px; top: 822px; width: 31px; height: 27px; border: 1px solid #e4e4e4"></div>
+    <p style="position: absolute; left: -69px; top: 822px; width: 12px; height: 26px; font-size: 12px; font-weight: 700; color: #737373; text-align: center; line-height: 26px; letter-spacing: 0px; font-family: 'Montserrat', 'Cairo', sans-serif">M</p>
+    <div style="position: absolute; left: -38px; top: 822px; width: 31px; height: 27px; border: 1px solid #e4e4e4"></div>
+    <p style="position: absolute; left: -26px; top: 822px; width: 8px; height: 26px; font-size: 12px; font-weight: 700; color: #737373; text-align: center; line-height: 26px; letter-spacing: 0px; font-family: 'Montserrat', 'Cairo', sans-serif">S</p>
+    <div style="position: absolute; left: -161px; top: 781px; width: 28px; height: 28px; box-shadow: 0px 2px 4px rgba(0, 0, 0, 0.10000000149011612); border: 2px solid #ffffff; background: #2091f9; border-radius: 50%"></div>
+    <div style="position: absolute; left: -126px; top: 781px; width: 28px; height: 28px; box-shadow: 0px 2px 4px rgba(0, 0, 0, 0.10000000149011612); border: 2px solid #ffffff; background: #2dc071; border-radius: 50%"></div>
+    <div style="position: absolute; left: -90px; top: 781px; width: 28px; height: 28px; box-shadow: 0px 2px 4px rgba(0, 0, 0, 0.10000000149011612); border: 2px solid #ffffff; background: #e77c40; border-radius: 50%"></div>
+    <div style="position: absolute; left: -55px; top: 781px; width: 28px; height: 28px; box-shadow: 0px 2px 4px rgba(0, 0, 0, 0.10000000149011612); border: 2px solid #ffffff; background: #252b42; border-radius: 50%"></div>
+    <div style="position: absolute; left: 529px; top: -121px; width: 303px; height: 341px; transform: rotate(-180deg); background: #ffffff"></div>
+    <p style="position: absolute; left: 779px; top: -98px; width: 33px; height: 18px; font-size: 10px; font-weight: 600; color: #252b42; text-align: end; line-height: 18px; font-family: 'Baloo Bhaijaan 2', 'Cairo', sans-serif">الرئيسية</p>
+    <div style="position: absolute; left: 765px; top: -93px; width: 5px; height: 9px; transform: rotate(-180deg); background: #bdbdbd; border-radius: 50%"></div>
+    <p style="position: absolute; left: 695px; top: -98px; width: 60px; height: 18px; font-size: 10px; font-weight: 600; color: #737373; text-align: end; line-height: 18px; font-family: 'Baloo Bhaijaan 2', 'Cairo', sans-serif">منتجات المتجر</p>
+    <p style="position: absolute; left: 707px; top: -56px; width: 105px; height: 24px; font-size: 18px; font-weight: 700; color: #252b42; text-align: end; line-height: 23px; font-family: 'Baloo Bhaijaan 2', 'Cairo', sans-serif">منتجات السوق</p>
+    <div style="position: absolute; left: 549px; top: -10px; width: 263px; height: 180px; transform: rotate(-180deg); box-shadow: 0px 1px 3px rgba(0, 0, 0, 0.10000000149011612)"></div>
+    <div style="position: absolute; left: 549px; top: -10px; width: 263px; height: 42px; transform: rotate(-180deg); border-radius: 4px; border: 1px solid #e6e6e6; background: #f9f9f9"></div>
+    <p style="position: absolute; left: 776px; top: 1px; width: 20px; height: 18px; font-size: 10px; font-weight: 600; color: #737373; text-align: end; line-height: 18px; font-family: 'Baloo Bhaijaan 2', 'Cairo', sans-serif">بحث</p>
+    <div style="position: absolute; left: 549px; top: 37px; width: 263px; height: 42px; transform: rotate(-180deg); border-radius: 4px"></div>
+    <div style="position: absolute; left: 549px; top: 37px; width: 263px; height: 42px; transform: rotate(-180deg); border-radius: 4px; border: 1px solid #e6e6e6; background: #f9f9f9"></div>
+    <p style="position: absolute; left: 761px; top: 48px; width: 34px; height: 18px; font-size: 10px; font-weight: 600; color: #252b42; text-align: end; line-height: 18px; font-family: 'Baloo Bhaijaan 2', 'Cairo', sans-serif">التصنيف</p>
+    <div style="position: absolute; left: 568px; top: 56px; width: 7px; height: 4px; transform: rotate(-90deg); background: #252b42; border-radius: 50%"></div>
+    <div style="position: absolute; left: 549px; top: 85px; width: 263px; height: 42px; transform: rotate(-180deg); border-radius: 4px"></div>
+    <div style="position: absolute; left: 549px; top: 85px; width: 263px; height: 42px; transform: rotate(-180deg); border-radius: 4px; border: 1px solid #e6e6e6; background: #f9f9f9"></div>
+    <p style="position: absolute; left: 764px; top: 96px; width: 32px; height: 18px; font-size: 10px; font-weight: 600; color: #252b42; text-align: end; line-height: 18px; font-family: 'Baloo Bhaijaan 2', 'Cairo', sans-serif">الشعبية</p>
+    <div style="position: absolute; left: 568px; top: 104px; width: 7px; height: 4px; transform: rotate(-90deg); background: #252b42; border-radius: 50%"></div>
+    <div style="position: absolute; left: 549px; top: 132px; width: 263px; height: 42px; transform: rotate(-180deg); border-radius: 4px"></div>
+    <div class="roeia-hover-btn" style="position: absolute; left: 549px; top: 132px; width: 263px; height: 42px; border-radius: 4px; border: 1px solid #e6e6e6; background: #6523f0"></div>
+    <div style="position: absolute; left: 673px; top: 146px; width: 15px; height: 15px; background: #ffffff; border-radius: 50%"></div>
+    <p style="position: absolute; left: 733px; top: 178px; width: 77px; height: 21px; font-size: 9px; font-weight: 400; color: #737373; text-align: end; line-height: 20px; font-family: 'Baloo Bhaijaan 2', 'Cairo', sans-serif">ابحث عن: أطباق متنوعة</p>
+    <div style="position: absolute; left: -359px; top: 1064px; width: 799px; height: 79px; transform: rotate(-180deg); box-shadow: 0px 15px 22px rgba(0, 0, 0, 0.07000000029802322); border: 1px solid #df1e1e; background: #ffdede"></div>
+    <p style="position: absolute; left: 20px; top: 1084px; width: 352px; height: 30px; transform: rotate(-180deg); font-size: 18px; font-weight: 500; color: #e0232e; text-align: start; line-height: 30px; letter-spacing: 0px; font-family: 'Montserrat', 'Cairo', sans-serif"> Williamsburg carles vegan helvetica.</p>
+    <div style="position: absolute; left: -327px; top: 1100px; width: 7px; height: 7px; transform: rotate(-180deg); background: #e43a44; border-radius: 50%"></div>
+    <div style="position: absolute; left: -332px; top: 1095px; width: 18px; height: 18px; transform: rotate(-180deg); background: #e43a44; border-radius: 50%"></div>
+    <div style="position: absolute; left: 386px; top: 1088px; width: 28px; height: 28px; transform: rotate(-180deg); background: #e0232e; border-radius: 50%"></div>
+    <div style="position: absolute; left: -294px; top: 195px; width: 430px; height: 10px; border-radius: 32px; background: #e6e6e6"></div>
+    <div style="position: absolute; left: -198px; top: 190px; width: 239px; height: 21px; box-shadow: 0px 3px 6px rgba(0, 0, 0, 0.10000000149011612)"></div>
+    <div style="position: absolute; left: -189px; top: 195px; width: 230px; height: 10px; border-radius: 32px; background: #2dc071"></div>
+    <div style="position: absolute; left: 20px; top: 190px; width: 21px; height: 21px; box-shadow: 0px 3px 6px rgba(0, 0, 0, 0.10000000149011612); background: #2dc071; border-radius: 50%"></div>
+    <div style="position: absolute; left: -198px; top: 190px; width: 21px; height: 21px; box-shadow: 0px 3px 6px rgba(0, 0, 0, 0.10000000149011612); background: #2dc071; border-radius: 50%"></div>
+    <div style="position: absolute; left: -208px; top: 145px; width: 45px; height: 39px; border-radius: 3px; background: #252b42"></div>
+    <h2 style="position: absolute; left: -198px; top: 145px; width: 26px; height: 39px; font-size: 26px; font-weight: 700; color: #ffffff; text-align: center; line-height: 39px; letter-spacing: 0px; font-family: 'Montserrat', 'Cairo', sans-serif">15</h2>
+    <div style="position: absolute; left: -191px; top: 179px; width: 7px; height: 7px; transform: rotate(45deg); background: #252b42"></div>
+    <div style="position: absolute; left: 10px; top: 147px; width: 70px; height: 39px; border-radius: 3px; background: #252b42"></div>
+    <h2 style="position: absolute; left: 20px; top: 147px; width: 50px; height: 39px; font-size: 26px; font-weight: 700; color: #ffffff; text-align: center; line-height: 39px; letter-spacing: 0px; font-family: 'Montserrat', 'Cairo', sans-serif">250</h2>
+    <div style="position: absolute; left: 28px; top: 181px; width: 7px; height: 7px; transform: rotate(45deg); background: #252b42"></div>
+    <div style="position: absolute; left: 75px; top: 1020px; width: 316px; height: 100px; border-radius: 68px; background: #ffffff"></div>
+    <img src="" alt="figma-1" data-figma-image="1509:479" style="position: absolute; left: 86px; top: 1032px; width: 78px; height: 78px; object-fit: cover">
+    <h2 style="position: absolute; left: 187px; top: 1044px; width: 174px; height: 49px; font-size: 26px; font-weight: 800; color: #000000; text-align: start; line-height: 49px; letter-spacing: 0px">حصريا ل فيجما</h2>
+    <h1 style="position: absolute; left: 1206px; top: 348px; width: 597px; height: 102px; font-size: 70px; font-weight: 300; color: #ffffff; text-align: center; line-height: 102px; letter-spacing: 0px; font-family: 'FF Shamel Sans', 'Cairo', sans-serif">+100 مكون وعنصر</h1>
+    <h1 style="position: absolute; left: 840px; top: 232px; width: 959px; height: 122px; font-size: 83px; font-weight: 700; color: #ffffff; text-align: start; line-height: 122px; font-family: 'FF Shamel Sans', 'Cairo', sans-serif">عناصر واجهة المستخدم</h1>
   </section>
-  <section class="w-full animate-fade-up" style="left: 1942px; top: -434px; width: 985px; height: 835px; animation-delay: 120ms">
-  <div class="relative" style="left: 637px; top: 0px; width: 937px; height: 835px">
-
-  </div>
+  <section class="relative overflow-hidden animate-fade-up" style="width: 985px; height: 835px; animation-delay: 120ms">
+    <img src="" alt="image" data-figma-image="1509:379" style="position: absolute; left: 48px; top: 0px; width: 937px; height: 835px; transform: rotate(33deg); object-fit: cover">
   </section>
 
   <!-- لوحة تحكم الزائر في الهوفر والأنيميشن (roeia-controls) -->
