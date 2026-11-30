@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>رؤية — محوّل فيجما إلى HTML + Tailwind</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800&display=swap" rel="stylesheet">
+<style>body { font-family: 'Cairo', system-ui, sans-serif; }</style>
+</head>
+<body class="bg-gray-100 text-gray-900">
+<header class="bg-teal-700 text-white p-5">
+  <h1 class="text-xl font-extrabold">رؤية — محوّل فيجما إلى HTML + Tailwind</h1>
+  <p class="text-sm opacity-85 mt-1">الصق تصميم فيجما (JSON) أو احصل عليه من Figma API، واحصل على كود عربي RTL جاهز</p>
+</header>
+<main class="max-w-6xl mx-auto p-4 space-y-4">
+  <div class="bg-white rounded-xl shadow p-4 space-y-3">
+    <div class="flex flex-wrap gap-2 items-center">
+      <button id="sampleBtn" class="bg-teal-700 text-white px-4 py-2 rounded-lg font-bold">جرّب التصميم التجريبي</button>
+      <button id="clearBtn" class="bg-gray-200 px-4 py-2 rounded-lg">مسح</button>
+      <select id="fontSel" class="border rounded-lg px-3 py-2">
+        <option value="Cairo">Cairo</option>
+        <option value="Tajawal">Tajawal</option>
+        <option value="IBM Plex Sans Arabic">IBM Plex Sans Arabic</option>
+        <option value="Noto Kufi Arabic">Noto Kufi Arabic</option>
+      </select>
+      <label class="flex items-center gap-1 text-sm"><input type="checkbox" id="arabicNum"> أرقام عربية ٠١٢٣</label>
+      <input id="titleInput" class="border rounded-lg px-3 py-2 flex-1 min-w-[180px]" placeholder="عنوان الصفحة" value="صفحة من فيجما">
+    </div>
+    <textarea id="jsonInput" rows="8" class="w-full border rounded-lg p-3 font-mono text-sm" dir="ltr" placeholder='الصق هنا JSON ملف فيجما (من File → Export أو من Figma API)...'></textarea>
+    <div class="flex flex-wrap gap-2 items-center border-t pt-3">
+      <input id="fileKey" class="border rounded-lg px-3 py-2 flex-1 min-w-[180px]" placeholder="Figma File Key (من رابط الملف)">
+      <input id="token" type="password" class="border rounded-lg px-3 py-2 flex-1 min-w-[180px]" placeholder="Personal Access Token">
+      <button id="apiBtn" class="bg-teal-700 text-white px-4 py-2 rounded-lg font-bold">جلب من فيجما</button>
+    </div>
+    <button id="convertBtn" class="w-full bg-teal-700 text-white py-3 rounded-lg font-extrabold text-lg">حوّل إلى كود ←</button>
+    <p id="error" class="text-red-600 text-sm hidden"></p>
+  </div>
+
+  <div class="grid md:grid-cols-2 gap-4">
+    <div class="bg-white rounded-xl shadow p-4">
+      <div class="flex justify-between items-center mb-2">
+        <h2 class="font-bold">المعاينة</h2>
+        <span class="text-xs text-gray-500">معاينة حية للصفحة المولّدة</span>
+      </div>
+      <iframe id="preview" class="w-full h-[420px] border rounded-lg bg-white"></iframe>
+    </div>
+    <div class="bg-white rounded-xl shadow p-4">
+      <div class="flex justify-between items-center mb-2">
+        <h2 class="font-bold">الكود المولّد</h2>
+        <div class="flex gap-2">
+          <button id="copyBtn" class="bg-gray-200 px-3 py-1 rounded-lg text-sm">نسخ</button>
+          <button id="downloadBtn" class="bg-teal-700 text-white px-3 py-1 rounded-lg text-sm">تحميل index.html</button>
+        </div>
+      </div>
+      <pre id="codeOut" class="w-full h-[420px] overflow-auto bg-gray-900 text-green-200 rounded-lg p-3 text-xs" dir="ltr">الكود هيظهر هنا بعد التحويل...</pre>
+    </div>
+  </div>
+  <p class="text-xs text-gray-500">ملاحظة: جلب الملف من Figma API من المتصفح قد يفشل بسبب CORS — في هذه الحالة استخدم سطر الأوامر: <code dir="ltr">node bin/convert.js --figma &lt;file-key&gt; --token &lt;token&gt;</code>. الصور داخل التصميم تحتاج رابطاً من Figma Images API — المحوّل يضع علامة <code dir="ltr">data-figma-image</code> برقم العقدة.</p>
+</main>
+<script>var module = { exports: {} };</script>
+<script src="../src/converter.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+let lastHtml = '';
+
+function showError(msg) {
+  const e = $('error');
+  e.textContent = msg;
+  e.classList.remove('hidden');
+}
+function clearError() { $('error').classList.add('hidden'); }
+
+$('sampleBtn').addEventListener('click', async () => {
+  const res = await fetch('../samples/sample-design.json');
+  $('jsonInput').value = await res.text();
+  clearError();
+});
+$('clearBtn').addEventListener('click', () => { $('jsonInput').value = ''; clearError(); });
+
+$('apiBtn').addEventListener('click', async () => {
+  const key = $('fileKey').value.trim();
+  const token = $('token').value.trim();
+  if (!key || !token) { showError('ضع File Key والـ Token أولاً.'); return; }
+  try {
+    const res = await fetch('https://api.figma.com/v1/files/' + encodeURIComponent(key), { headers: { 'X-Figma-Token': token } });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.message || 'خطأ (HTTP ' + res.status + ')');
+    $('jsonInput').value = JSON.stringify(data, null, 2);
+    clearError();
+  } catch (e) {
+    showError('فشل الجلب من Figma: ' + e.message + ' — جرّب سطر الأوامر بدلاً من ذلك.');
+  }
+});
+
+$('convertBtn').addEventListener('click', () => {
+  try {
+    const doc = JSON.parse($('jsonInput').value);
+    lastHtml = module.exports.convertFigmaJson(doc, {
+      font: $('fontSel').value,
+      title: $('titleInput').value || 'صفحة من فيجما',
+      arabicNumbers: $('arabicNum').checked,
+    });
+    $('codeOut').textContent = lastHtml;
+    $('preview').srcdoc = lastHtml;
+    clearError();
+  } catch (e) {
+    showError('JSON غير صالح أو فشل التحويل: ' + e.message);
+  }
+});
+
+$('copyBtn').addEventListener('click', async () => {
+  if (!lastHtml) return;
+  await navigator.clipboard.writeText(lastHtml);
+  $('copyBtn').textContent = 'تم النسخ ✓';
+  setTimeout(() => $('copyBtn').textContent = 'نسخ', 1500);
+});
+$('downloadBtn').addEventListener('click', () => {
+  if (!lastHtml) return;
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([lastHtml], { type: 'text/html' }));
+  a.download = 'index.html';
+  a.click();
+});
+</script>
+</body>
+</html>

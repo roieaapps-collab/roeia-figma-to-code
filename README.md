@@ -1,0 +1,102 @@
+# رؤية — محوّل فيجما إلى HTML + Tailwind (عربي RTL)
+
+حوّل أي تصميم فيجما إلى صفحة HTML + Tailwind جاهزة، **بالعربي RTL** — بلا أي مكتبات خارجية.
+
+## الفكرة
+
+فيجما بيصدّر التصميم كشجرة عقد (JSON): إطارات، نصوص، ألوان، خطوط، مسافات، Auto Layout.
+المحوّل يقرأ الشجرة ويحوّلها:
+
+| فيجما | الكود |
+|---|---|
+| Frame / Group | `<div>` أو `<section>` / `<header>` / `<footer>` حسب الاسم |
+| Text (خط كبير) | `<h1>` / `<h2>` / `<h3>` — والصغير `<p>` |
+| Rectangle بلون | `div` بخلفية `bg-[#hex]` |
+| Rectangle بصورة | `<img>` مع `data-figma-image` برقم العقدة |
+| Ellipse | `div` دائري `rounded-full` |
+| Auto Layout أفقي/عمودي | `flex flex-row` / `flex flex-col` مع `gap` و `justify-*` و `items-*` |
+| Padding يمين/شمال | `ps-*` / `pe-*` (خصائص منطقية — صح في RTL) |
+| محاذاة نص LEFT/RIGHT | `text-start` / `text-end` (مش left/right) |
+
+## الاستخدام
+
+### 1) سطر الأوامر (CLI)
+
+```bash
+# من ملف JSON مصدّر من فيجما
+node bin/convert.js design.json output.html
+
+# من Figma API مباشرة (يحتاج Personal Access Token)
+node bin/convert.js --figma <file-key> --token <token> output.html
+
+# جرّب التصميم التجريبي
+node bin/convert.js --sample output.html
+
+# خيارات
+node bin/convert.js design.json output.html --font Tajawal --title "صفحتي" --arabic-numbers
+```
+
+### 2) صفحة تجريبية (متصفح)
+
+افتح `demo/index.html` في المتصفح:
+- الصق JSON التصميم (أو اضغط "جرّب التصميم التجريبي")
+- أو اجلب الملف من Figma API بالـ File Key والـ Token
+- اضغط "حوّل" — هتشوف المعاينة الحية والكود، وتنسخه أو تحمّله `index.html`
+
+### 3) كمكتبة في Node
+
+```js
+const { convertFigmaJson, convertFromFigma } = require('./src/index.js');
+
+// من JSON
+const html = convertFigmaJson(figmaJson, { font: 'Cairo', title: 'صفحتي', arabicNumbers: false });
+
+// من Figma API
+const html = await convertFromFigma({ fileUrl: 'https://www.figma.com/design/ABC.../x', accessToken: 'figd_...', options: { font: 'Tajawal' } });
+```
+
+## إعداد Figma
+
+1. **Personal Access Token:** فيجما ← Settings ← Security ← Personal access tokens ← Generate new token
+2. **File Key:** من رابط الملف: `figma.com/design/{FILE_KEY}/...`
+3. الملف لازم يكون مشترك مع حسابك (أو عام) عشان الـ API يقرأه.
+
+## المزايا العربية (RTL)
+
+- `dir="rtl"` و `lang="ar"` تلقائياً.
+- خصائص منطقية: `ps/pe/ms/me/text-start/text-end` بدل `left/right`.
+- خطوط عربية من Google Fonts: Cairo (افتراضي)، Tajawal، IBM Plex Sans Arabic، Noto Kufi Arabic — والمحوّل بيكتشف خط التصميم لو كان عربي.
+- خيار **أرقام عربية** (`--arabic-numbers`): يحوّل 123 إلى ١٢٣.
+
+## ملاحظات وحدود
+
+- **الصور:** فيجما لا يضمّن الصور في JSON — المحوّل يضع `data-figma-image` برقم العقدة، وتجيب رابط الصورة من Figma Images API (`FigmaClient.getImages`) أو ترفعها بنفسك.
+- **المكونات المعقّدة** (Variants, Interactions, Prototyping): لا تتحول — التحويل للتصميم الثابت (الهيكل والألوان والنصوص).
+- **جلب API من المتصفح** قد يفشل بسبب CORS — استخدم سطر الأوامر في هذه الحالة.
+- **الخطوط المخصصة** غير العربية تُستخدم كما هي بالاسم؛ تأكد من توفرها.
+
+## الاختبارات
+
+```bash
+node test/test.js
+# 15/15 ناجحة
+```
+
+## الملفات
+
+```
+roeia-figma-to-code/
+├── src/
+│   ├── converter.js   # قلب المحوّل (بلا اعتماديات)
+│   ├── figma.js       # عميل Figma REST API
+│   └── index.js       # الواجهة الرئيسية
+├── bin/convert.js     # سطر الأوامر
+├── demo/index.html    # صفحة تجريبية في المتصفح
+├── samples/sample-design.json  # تصميم تجريبي (صفحة هبوط عربية)
+├── test/test.js       # 15 اختبار
+└── docs/usage.md      # دليل الاستخدام الكامل
+```
+
+## الإصدار
+
+**v1.0.0** — أول إصدار: تحويل JSON + Figma API + CLI + صفحة تجريبية + RTL كامل.
