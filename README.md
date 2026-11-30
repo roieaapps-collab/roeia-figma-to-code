@@ -87,7 +87,7 @@ const html = await convertFromFigma({ fileUrl: 'https://www.figma.com/design/ABC
 
 ```bash
 node test/test.js
-# 15/15 ناجحة
+# 22/22 ناجحة
 ```
 
 ## الملفات
@@ -101,7 +101,7 @@ roeia-figma-to-code/
 ├── bin/convert.js     # سطر الأوامر
 ├── demo/index.html    # صفحة تجريبية في المتصفح
 ├── samples/sample-design.json  # تصميم تجريبي (صفحة هبوط عربية)
-├── test/test.js       # 15 اختبار
+├── test/test.js       # 22 اختبار
 └── docs/usage.md      # دليل الاستخدام الكامل
 ```
 
