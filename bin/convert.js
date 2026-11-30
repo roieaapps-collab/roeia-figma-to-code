@@ -18,7 +18,9 @@ async function main() {
 الخيارات:
   --font <اسم>        الخط الافتراضي (افتراضي: Cairo)
   --title <عنوان>     عنوان الصفحة
-  --arabic-numbers    أرقام عربية ٠١٢٣`);
+  --arabic-numbers    أرقام عربية ٠١٢٣
+  --no-hover          بدون تأثيرات هوفر
+  --no-animations     بدون أنيميشن دخول`);
     process.exit(0);
   }
 
@@ -33,6 +35,8 @@ async function main() {
     if (a === '--font') opts.font = args[++i];
     else if (a === '--title') opts.title = args[++i];
     else if (a === '--arabic-numbers') opts.arabicNumbers = true;
+    else if (a === '--no-hover') opts.hover = false;
+    else if (a === '--no-animations') opts.animations = false;
     else if (a === '--figma') figmaKey = args[++i];
     else if (a === '--token') token = args[++i];
     else if (a === '--sample') input = 'sample';

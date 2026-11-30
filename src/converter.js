@@ -33,6 +33,22 @@ function slug(name, fallback) {
   return s || fallback;
 }
 
+// تغميق لون hex بنسبة (للهوفر على الأزرار)
+function darken(hex, amount = 0.15) {
+  const h = hex.replace('#', '');
+  const f = (i) => Math.max(0, Math.round(parseInt(h.substr(i, 2), 16) * (1 - amount)));
+  return '#' + [f(0), f(2), f(4)].map((v) => v.toString(16).padStart(2, '0')).join('');
+}
+
+// هل العقدة تفاعلية (زر / رابط / كارت)؟ — من اسمها أو وسمها
+function interactiveKind(node, tag) {
+  const name = String(node.name || '').toLowerCase();
+  if (tag === 'button' || /button|btn|زر/.test(name)) return 'button';
+  if (tag === 'a' || /link|رابط/.test(name)) return 'link';
+  if (/card|item|product|منتج|كارت/.test(name)) return 'card';
+  return null;
+}
+
 function semanticTag(node, isTop) {
   const name = String(node.name || '').toLowerCase();
   if (isTop) {
@@ -73,6 +89,8 @@ class Converter {
       title: options.title || 'صفحة من فيجما',
       tailwindCdn: options.tailwindCdn !== false,
       arabicNumbers: options.arabicNumbers === true,
+      hover: options.hover !== false, // هوفر على الأزرار والكروت واللينكات
+      animations: options.animations !== false, // أنيميشن دخول متدرج للأقسام
       ...options,
     };
     this.fonts = new Set([this.options.font]);
@@ -85,10 +103,17 @@ class Converter {
     for (const page of pages) {
       for (const child of page.children || []) frames.push(child);
     }
-    const body = frames.map((f) => this.convertNode(f, true)).join('\n');
+    const body = frames.map((f, i) => this.convertNode(f, true, this.options.animations ? i * 120 : 0)).join('\n');
     const fontLinks = [...this.fonts].map((f) => 'family=' + encodeURIComponent(f) + ':wght@400;500;700;800').join('&');
     const tailwind = this.options.tailwindCdn
       ? '  <script src="https://cdn.tailwindcss.com"></script>\n'
+      : '';
+    const motionCss = this.options.animations
+      ? `  <style>
+    @keyframes roeia-fade-up { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+    .animate-fade-up { animation: roeia-fade-up 0.7s ease both; }
+    @media (prefers-reduced-motion: reduce) { .animate-fade-up { animation: none; } }
+  </style>\n`
       : '';
     return `<!DOCTYPE html>
 <html lang="ar" dir="rtl">
@@ -99,14 +124,14 @@ class Converter {
 ${tailwind}  <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?${fontLinks}&display=swap" rel="stylesheet">
   <style>body { font-family: '${this.options.font}', system-ui, sans-serif; }</style>
-</head>
+${motionCss}</head>
 <body>
 ${body}
 </body>
 </html>`;
   }
 
-  convertNode(node, isTop = false) {
+  convertNode(node, isTop = false, animDelay = 0) {
     if (!node || node.visible === false) return '';
     const type = node.type || '';
 
@@ -116,8 +141,29 @@ ${body}
     if (type === 'VECTOR' || type === 'LINE') return '';
 
     const tag = semanticTag(node, isTop);
-    const classes = this.frameClasses(node, isTop);
-    const style = this.frameStyle(node);
+    let classes = this.frameClasses(node, isTop);
+    let style = this.frameStyle(node);
+
+    // هوفر: للأزرار والكروت واللينكات
+    if (this.options.hover) {
+      const kind = interactiveKind(node, tag);
+      const fill = fillColor(node);
+      if (kind === 'button') {
+        classes += ' transition-all duration-300 hover:scale-[1.04] hover:shadow-xl cursor-pointer';
+        if (fill) classes += ` hover:bg-[${darken(fill.hex)}]`;
+      } else if (kind === 'card') {
+        classes += ' transition-all duration-300 hover:-translate-y-1 hover:shadow-xl';
+      } else if (kind === 'link') {
+        classes += ' transition-opacity duration-200 hover:opacity-75 hover:underline';
+      }
+    }
+
+    // أنيميشن دخول: الأقسام العلوية تظهر متدرجة
+    if (isTop && this.options.animations) {
+      classes += ' animate-fade-up';
+      if (animDelay > 0) style += (style ? '; ' : '') + `animation-delay: ${animDelay}ms`;
+    }
+
     const children = (node.children || []).map((c) => this.convertNode(c)).filter(Boolean).join('\n');
     const attrs = tag === 'a' ? ' href="#"' : '';
     const styleAttr = style ? ` style="${style}"` : '';
@@ -241,4 +287,4 @@ function convertFigmaJson(document, options = {}) {
   return new Converter(options).convert(document);
 }
 
-module.exports = { Converter, convertFigmaJson, toHex, fillColor };
+module.exports = { Converter, convertFigmaJson, toHex, fillColor, darken };

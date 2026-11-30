@@ -25,6 +25,8 @@
         <option value="Noto Kufi Arabic">Noto Kufi Arabic</option>
       </select>
       <label class="flex items-center gap-1 text-sm"><input type="checkbox" id="arabicNum"> أرقام عربية ٠١٢٣</label>
+      <label class="flex items-center gap-1 text-sm"><input type="checkbox" id="hoverOpt" checked> هوفر</label>
+      <label class="flex items-center gap-1 text-sm"><input type="checkbox" id="animOpt" checked> أنيميشن دخول</label>
       <input id="titleInput" class="border rounded-lg px-3 py-2 flex-1 min-w-[180px]" placeholder="عنوان الصفحة" value="صفحة من فيجما">
     </div>
     <textarea id="jsonInput" rows="8" class="w-full border rounded-lg p-3 font-mono text-sm" dir="ltr" placeholder='الصق هنا JSON ملف فيجما (من File → Export أو من Figma API)...'></textarea>
@@ -100,6 +102,8 @@ $('convertBtn').addEventListener('click', () => {
       font: $('fontSel').value,
       title: $('titleInput').value || 'صفحة من فيجما',
       arabicNumbers: $('arabicNum').checked,
+      hover: $('hoverOpt').checked,
+      animations: $('animOpt').checked,
     });
     $('codeOut').textContent = lastHtml;
     $('preview').srcdoc = lastHtml;

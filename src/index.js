@@ -2,7 +2,7 @@
  * رؤية — محوّل فيجما إلى HTML + Tailwind (عربي RTL)
  * الواجهة الرئيسية: تحويل JSON فيجما أو ملف فيجما عبر API إلى HTML.
  */
-const { Converter, convertFigmaJson } = require('./converter.js');
+const { Converter, convertFigmaJson, darken } = require('./converter.js');
 const { FigmaClient } = require('./figma.js');
 
 async function convertFromFigma({ fileKey, fileUrl, accessToken, options = {} }) {
@@ -13,4 +13,4 @@ async function convertFromFigma({ fileKey, fileUrl, accessToken, options = {} })
   return convertFigmaJson(file, options);
 }
 
-module.exports = { Converter, convertFigmaJson, FigmaClient, convertFromFigma };
+module.exports = { Converter, convertFigmaJson, FigmaClient, convertFromFigma, darken };
